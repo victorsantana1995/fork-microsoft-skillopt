@@ -978,6 +978,8 @@ class ClaudeCliBackend(CliBackend):
             "--disable-slash-commands",
             "--disallowedTools", "*",
             "--exclude-dynamic-system-prompt-sections",
+            # Skynet: do not write a session per engine call into the user's history.
+            "--no-session-persistence",
         ]
         if self.model:
             cmd += ["--model", self.model]
@@ -988,7 +990,7 @@ class ClaudeCliBackend(CliBackend):
         self.last_call_error = ""
         try:
             proc = subprocess.run(
-                cmd, capture_output=True, creationflags=_NO_WINDOW, text=True, timeout=self.timeout, cwd=clean_cwd,
+                cmd, capture_output=True, creationflags=_NO_WINDOW, text=True, encoding="utf-8", errors="replace", timeout=self.timeout, cwd=clean_cwd,
                 # Stamped here, on the text handed to the CLI, so the session
                 # it writes is recognizable to the harvester whatever template
                 # rendered the prompt. Cache keys and cost accounting are
@@ -1086,7 +1088,7 @@ class ClaudeCliBackend(CliBackend):
                 cmd += ["--model", self.model]
             try:
                 proc = subprocess.run(
-                    cmd, capture_output=True, creationflags=_NO_WINDOW, text=True, timeout=self.timeout, cwd=work,
+                    cmd, capture_output=True, creationflags=_NO_WINDOW, text=True, encoding="utf-8", errors="replace", timeout=self.timeout, cwd=work,
                     input=CLAUDE_REPLAY_SENTINEL + "\n\n" + prompt,
                 )
                 resp = (proc.stdout or "").strip()

@@ -5,6 +5,8 @@
 #
 # Usage: run-sleep.sh <run|dry-run|status|adopt|harvest|...> [args...]
 set -euo pipefail
+# Skynet: Windows console output defaults to cp1252; status/report print arrows and accents.
+export PYTHONIOENCODING="${PYTHONIOENCODING:-utf-8}"
 
 # This script lives at <repo>/plugins/run-sleep.sh, so the repo root (which
 # holds skillopt_sleep/) is one level up. CLAUDE_PLUGIN_ROOT (if set by Claude

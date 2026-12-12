@@ -19,7 +19,7 @@ isolated context so the validation gate stays honest.
 
 ## The loop
 
-Repeat until the engine exits 0 (done) — at most 8 rounds:
+Repeat until the engine exits 0 (done). Stop early only if the engine fails, or if `pending.json` lists the same ids as the previous round (answering stalled); hard ceiling 40 rounds. Prefix every engine run with `SKILLOPT_SLEEP_WORKERS=8` so each round batches all attempts of a stage:
 
 1. **Run the engine** via the bundled runner. Split `$ARGUMENTS` into the action
    and remaining options, and preserve those options on every resumed round:

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "fork-microsoft-skillopt",
+  "description": "Fork de microsoft/SkillOpt: plugin SkillOpt-Sleep para Claude Code.",
+  "owner": {
+    "name": "Victor Santana"
+  },
+  "plugins": [
+    {
+      "name": "skillopt-sleep",
+      "description": "Nightly offline self-evolution of CLAUDE.md memory and SKILL.md skills behind a held-out validation gate, staged for review.",
+      "author": {
+        "name": "Yifan Yang"
+      },
+      "category": "productivity",
+      "source": "./plugins/claude-code",
+      "homepage": "https://github.com/microsoft/SkillOpt"
+    }
+  ]
+}

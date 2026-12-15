@@ -22,3 +22,10 @@ a skill orienta consultar o Git antes de usar o executor.
 Para desfazer um problema em uma versão já distribuída, restaure os arquivos
 da última versão boa e publique a correção com um número de versão novo.
 No Codex, confira a skill e o executor na revisão que contém a correção.
+
+## Melhorias nos dois sentidos
+
+Uma melhoria pode começar no Codex ou no Claude Code. Antes da mescla,
+confira o efeito no outro cliente e leve as mudanças aplicáveis ao mesmo PR.
+Depois da mescla, o sincronizador usa a revisão publicada como fonte. Para
+voltar atrás no fluxo de autoria, reverta este PR.

@@ -61,6 +61,10 @@ the shared runner falls back first to a `skillopt-sleep` executable on `PATH`
 
 ## Quick start
 
+Use `/skillopt-sleep:guide` in Claude Code for an overview of the plugin's
+skill, commands, and their effects. The guide only serves documentation.
+Use `status` to inspect the current state. For a preview without model calls,
+
 ```bash
 # from inside any project you use with Claude Code:
 /skillopt-sleep dry-run     # preview what it would learn; no changes staged

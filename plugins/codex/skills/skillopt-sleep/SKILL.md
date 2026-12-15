@@ -45,6 +45,16 @@ Trigger when the user wants any of:
 7. **Adopt** - explicitly, or through user-requested auto-adopt, copy staged
    files over live files with backups for existing targets.
 
+## Check the published revision
+
+Before using this integration, confirm the published commit of the Git
+repository that supplied it. Read this skill and any required runner or
+references from that revision. If the installed skill or runner is older, use
+the verified Git checkout. To refresh the user-level skill, run the existing
+installer in that checkout and verify the loaded skill in a fresh session.
+If the published revision cannot be confirmed, report which operation remains
+unverified before relying on the runner.
+
 ## How to drive it
 
 Invoke the bundled runner via shell (Codex `exec` has shell access). The runner

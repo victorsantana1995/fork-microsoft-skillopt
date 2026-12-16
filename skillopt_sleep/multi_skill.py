@@ -15,6 +15,7 @@ from typing import Callable, Dict, List, Optional, Sequence
 
 from skillopt_sleep.backend import Backend, CursorBackendError
 from skillopt_sleep.consolidate import (
+    HOLDOUT_UNAVAILABLE,
     ConsolidationResult,
     consolidate,
     run_edit_ablations,
@@ -158,6 +159,11 @@ def consolidate_groups(
             out[name] = GroupConsolidation(
                 name, FAILED, reason=f"{type(exc).__name__}: {exc}"[:300],
                 n_tasks=len(group.tasks),
+            )
+            continue
+        if result.gate_action == HOLDOUT_UNAVAILABLE:
+            out[name] = GroupConsolidation(
+                name, SKIPPED, reason=result.no_edits_reason, n_tasks=len(group.tasks),
             )
             continue
         skipped_steps = getattr(result, "budget_skipped", None) or []

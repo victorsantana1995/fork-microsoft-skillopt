@@ -24,7 +24,7 @@ from skillopt_sleep import evidence
 from skillopt_sleep.backend import Backend, CursorBackendError, build_backend
 from skillopt_sleep.budget import Budget
 from skillopt_sleep.config import DEFAULTS, SleepConfig, load_config
-from skillopt_sleep.consolidate import BUDGET_EXHAUSTED, run_edit_ablations
+from skillopt_sleep.consolidate import HOLDOUT_UNAVAILABLE, UNMEASURED_ACTIONS, run_edit_ablations
 from skillopt_sleep.dream import dream_consolidate
 from skillopt_sleep.evidence import EvidenceLog
 from skillopt_sleep.handoff_backend import PendingCalls
@@ -424,8 +424,8 @@ def _render_report_md(report: SleepReport, cfg: SleepConfig) -> str:
     backend = _markdown_text(cfg.get("backend"))
     replay = _markdown_text(cfg.get("replay_mode"))
     gate_action = _markdown_text(report.gate_action)
-    # A consolidation skipped on budget measured nothing; show no score.
-    measured = report.gate_action != BUDGET_EXHAUSTED
+    # A consolidation that did not start measured nothing; show no score.
+    measured = report.gate_action not in UNMEASURED_ACTIONS
     baseline_score = report.baseline_score if measured else None
     candidate_score = report.candidate_score if measured else None
     lines = [
@@ -1062,9 +1062,8 @@ def run_sleep_cycle(
         _discard_unstaged_evidence(staging_dir_pre)
         raise
     budget_skipped.extend(getattr(result, "budget_skipped", []))
-    # When the budget was spent before consolidation, nothing was replayed or
-    # scored; keep zero placeholders out of state history and diagnostics.
-    scores_measured = result.gate_action != BUDGET_EXHAUSTED
+    # Keep placeholders for skipped consolidations out of history and diagnostics.
+    scores_measured = result.gate_action not in UNMEASURED_ACTIONS
     # archive tonight's real (non-dream) tasks so future nights can recall them
     state.add_to_archive([t.to_dict() for t in tasks if t.origin != "dream"])
     _progress(
@@ -1094,7 +1093,7 @@ def run_sleep_cycle(
     # test_fraction=0.0 no test task exists and this block never runs, so
     # legacy nights are bit-for-bit unchanged and cost nothing extra.
     test_tasks = [t for t in tasks if t.split == "test"]
-    score_test = bool(test_tasks) and ev is not None
+    score_test = bool(test_tasks) and ev is not None and result.gate_action != HOLDOUT_UNAVAILABLE
     if score_test and budget_exhausted():
         score_test = False
         budget_skipped.append("held-out test replay")

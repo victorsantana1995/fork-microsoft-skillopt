@@ -33,6 +33,8 @@ _HAVE_REPO_GATE = True
 # gate_action of an epoch that never ran because the token budget was spent.
 # Its scores were not measured, so callers must not report them as results.
 BUDGET_EXHAUSTED = "budget_exhausted"
+HOLDOUT_UNAVAILABLE = "holdout_unavailable"
+UNMEASURED_ACTIONS = {BUDGET_EXHAUSTED, HOLDOUT_UNAVAILABLE}
 
 
 def _finite_score(value: float) -> float | None:
@@ -72,6 +74,7 @@ class ConsolidationResult:
     gate_trials: List[dict] = field(default_factory=list)
     # Steps that never started because the caller's token budget was spent.
     budget_skipped: List[str] = field(default_factory=list)
+    no_edits_reason: str = ""
 
 
 def task_content_key(task: TaskRecord) -> Tuple[str, str]:
@@ -359,6 +362,26 @@ def consolidate(
             holdout_baseline=0.0,
             holdout_candidate=0.0,
             budget_skipped=budget_skipped,
+        )
+
+    if gate_no_regression and not gate_off and (holdout_leaked or not train_tasks or not val_tasks):
+        reason = "Optimization requires non-empty, disjoint training and validation tasks."
+        if ev is not None:
+            ev.log("gate", HOLDOUT_UNAVAILABLE, night=night, skill=skill_name,
+                   n_train=len(train_tasks), n_val=len(val_tasks), holdout_leaked=holdout_leaked)
+        return ConsolidationResult(
+            accepted=False,
+            gate_action=HOLDOUT_UNAVAILABLE,
+            baseline_score=0.0,
+            candidate_score=0.0,
+            new_skill=skill,
+            new_memory=memory,
+            applied_edits=[],
+            rejected_edits=[],
+            holdout_baseline=0.0,
+            holdout_candidate=0.0,
+            holdout_leaked=holdout_leaked,
+            no_edits_reason=reason,
         )
 
     # ── baseline on the VAL slice (the gate reference) ────────────────────

@@ -27,6 +27,9 @@ It synthesizes **SkillOpt** (validation-gated bounded text edits), **Claude Drea
 experience → long-term competence).
 
 The optional `gate_no_regression` config key strengthens the aggregate gate.
+With this option enabled, a missing or overlapping validation set stops
+consolidation before any replay or reflection. The next night can still use
+the archived tasks when it has an independent validation set.
 It defaults to `false` for compatibility; when set to `true`, every validation
 task must preserve or improve its score under the configured `gate_metric`.
 The check applies to intermediate skill and memory candidates and to the fresh
